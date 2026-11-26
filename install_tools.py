@@ -18,10 +18,11 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# tool -> (main script, companion files installed next to it, modules it needs)
 TOOLS = {
-    "kswrapper": ("kilosort_wrapper.py", ["numpy", "scipy", "torch", "kilosort"]),
-    "unitqc": ("unit_yield_snr.py", ["numpy", "scipy", "matplotlib"]),
-    "autocurate": ("autocurate_phy.py", ["numpy", "scipy"]),
+    "kswrapper": ("kilosort_wrapper.py", ["session_readers.py"], ["numpy", "scipy", "torch", "kilosort"]),
+    "unitqc": ("unit_yield_snr.py", [], ["numpy", "scipy", "matplotlib"]),
+    "autocurate": ("autocurate_phy.py", [], ["numpy", "scipy"]),
 }
 
 
@@ -41,7 +42,7 @@ def check_modules(mods):
 
 
 def install(tool):
-    script, mods = TOOLS[tool]
+    script, extras, mods = TOOLS[tool]
     missing = check_modules(mods)
     if missing:
         print(f"WARNING: this environment ({sys.prefix}) is missing: {', '.join(missing)}.\n"
@@ -49,6 +50,8 @@ def install(tool):
     d = bin_dir()
     d.mkdir(parents=True, exist_ok=True)
     shutil.copy2(HERE / script, d / script)
+    for extra in extras:
+        shutil.copy2(HERE / extra, d / extra)   # modules the script imports (same folder = importable)
     if os.name == "nt":
         launcher = d / f"{tool}.bat"
         launcher.write_text(f'@python "%~dp0{script}" %*\r\n')
@@ -62,9 +65,9 @@ def install(tool):
 
 
 def uninstall(tool):
-    script, _ = TOOLS[tool]
+    script, extras, _ = TOOLS[tool]
     d = bin_dir()
-    for f in (d / script, d / f"{tool}.bat", d / tool):
+    for f in [d / script, d / f"{tool}.bat", d / tool] + [d / e for e in extras]:
         if f.exists():
             f.unlink()
             print(f"Deleted {f}")
