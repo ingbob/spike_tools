@@ -1,0 +1,19 @@
+# caches
+__pycache__/
+*.py[cod]
+
+# macOS
+.DS_Store
+._*
+
+# run output
+*.log
+_qc/
+Kilosort_*/
+AutoCuration_*/
+PhyAutoClustering_*/
+
+# backups
+*.bak
+*.backup-*
+*.orig
