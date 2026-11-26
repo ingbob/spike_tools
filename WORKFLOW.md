@@ -50,11 +50,17 @@ A session needs `<name>.dat` and `<name>.xml` named after its folder, plus `chan
 kswrapper "/Volumes/external/recordings/2026_03_13" --ssd ~/ks_temp
 ```
 
-**`--ssd` is the important part.** It copies the `.dat` to that folder, sorts from there, and deletes
-the copy when done. Reading the recording straight off the USB drive was measured **~25x slower**
-(≈1 MB/s, which starves the GPU); results still go back to the session folder, but those are small.
-It needs 1.1x the recording size free on the SSD — about 5.4 GB for a 15-minute day, roughly 44 GB
-for a 2-hour day, where free space is worth checking first (`df -h ~`).
+**`--ssd` copies the `.dat`** to that folder, sorts from there, and deletes the copy when done. It
+needs 1.1x the recording size free -- about 5.4 GB for a 15-minute day, roughly 44 GB for a 2-hour
+day, so check with `df -h ~` first.
+
+It is only worth using if the source is genuinely slow. One drive read at ~1 MB/s and made sorting
+~25x slower, but that was a bad cable: the same drive with a good cable does 601 MB/s read, where
+sorting in place is fine. Measure before deciding:
+
+```bash
+dd if=/Volumes/<drive>/<session>/<session>.dat of=/dev/null bs=1M count=500
+```
 
 Expect **about 7 minutes** for a 15-minute session on an M4 Pro (the lab PC's CUDA card is ~3x
 faster). The Mac is kept awake with `caffeinate` while it runs; leave the lid open.
@@ -249,7 +255,7 @@ Start with `session_readers.py` and `--dry-run`, and expect to report something 
 | `zsh: command not found: activate` | There is no `phy2` env on this Mac; phy is a `uv` tool |
 | `permission denied: ce_process_ks.m` | It's MATLAB code; run it inside MATLAB, not the shell |
 | Clustering hangs at 0 %, Ctrl+C does nothing | faiss/OpenMP deadlock — fixed in the `apple-silicon-mps` Kilosort; `OMP_NUM_THREADS=1` is a stopgap |
-| Sorting crawls (~16 s/batch) | Reading from the USB drive. Use `--ssd` |
+| Sorting crawls (~16 s/batch) | Slow reads from the source. Test with `dd` (above) -- a bad cable did this once; if the drive really is slow, use `--ssd` |
 | phy opens but every plot is blank | PyOpenGL patch — step 4 |
 | Old sort won't open in phy (Windows path in `params.py`) | `kswrapper --relink /Volumes/external/recordings` |
 

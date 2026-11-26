@@ -194,11 +194,18 @@ This Mac is laid out differently from the lab PC:
   Confirmed working against the Apple Silicon Kilosort4 port in `../Kilosort`
   (branch `apple-silicon-mps`): on a 15-minute 136-channel session it reproduced the same
   recording's CUDA sort -- identical unit count, spike counts under 1% apart.
-- **Copy sessions to the internal SSD before sorting.** Sorting straight off the USB drive was
-  measured about **25x slower** (31 s vs 0.63 s for the preprocessing filters, ~15.8 s vs ~0.63 s
-  per batch of spike detection): the drive reads at roughly 1 MB/s through that path and starves
-  the GPU. The GPU itself is ~3x slower than the lab PC's CUDA card, so a 15-minute session takes
-  about 7 minutes here against roughly 2 there.
+- **Check your external drive's throughput before blaming the sorter.** One session sorted about
+  **25x slower** from a USB drive (~15.8 s vs ~0.63 s per batch) because the drive was reading at
+  roughly 1 MB/s -- which turned out to be a bad cable, not the drive: with a good one the same
+  drive reads at 601 MB/s and writes at 284 MB/s, fast enough to sort directly from it. A quick
+  test, before copying 67 GB around:
+
+  ```
+  dd if=/Volumes/<drive>/<some>.dat of=/dev/null bs=1M count=500
+  ```
+
+  Under ~50 MB/s, stage on the internal SSD (`kswrapper --ssd <dir>`) or fix the connection.
+  The GPU itself is ~3x slower than the lab PC's CUDA card.
 - **Sleep:** while `kswrapper`, `autocurate` or `unitqc` runs, the Mac is kept awake with
   `caffeinate` (released when the run ends). Closing a MacBook's lid still sleeps it unless it is on
   power with an external display. Leave the lid open for long batches.
