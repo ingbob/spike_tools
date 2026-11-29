@@ -102,6 +102,7 @@ Other notes on this style of dataset:
 ## Open items / ideas offered but not done
 
 - Confirm the waveform-split plugin inside a running Phy (both platforms).
+- **The KS4 Apple Silicon port lives only on the one Mac** (its `ks4` env), not in any repo. Portability to another Mac hinges on it: push the port to its own GitHub repo and link it from WORKFLOW.md. Requirements for any other Apple Silicon Mac: macOS 13+, recent MPS torch, >=16 GB unified memory, then README's 'Will this run on any other Apple Silicon Mac?' checklist.
 - **The non-NeuroScope readers have never been run on a real recording.** The logic is unit-tested
   (`test_session_readers.py`) but no SpikeGLX/Plexon/Intan/Open Ephys file has been through them,
   and SpikeInterface was not installed when they were written. First real use should start with

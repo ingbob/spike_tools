@@ -207,6 +207,26 @@ This Mac is laid out differently from the lab PC:
   power with an external display. Leave the lid open for long batches.
 - **Paths:** external drives are under `/Volumes/<drive name>/`. Quote paths with spaces.
 
+### Will this run on any other Apple Silicon Mac?
+
+Yes, with four conditions. Nothing in this repo is tied to one machine, but:
+
+1. **The Kilosort4 Apple Silicon port is the one piece not in this repo.** It exists only in the
+   `ks4` env of the current Mac (and wherever its source lives). A new Mac needs *that port*
+   installed, not stock Kilosort4 — stock either refuses the `mps` device or falls back to CPU.
+   Until the port sits in its own git repo, it is the single point of failure for moving machines.
+2. **macOS and torch versions.** The GPU path (`mps`) needs macOS 13+ in practice and a recent
+   PyTorch. Any M1-M4 chip qualifies. The wrapper falls back to CPU rather than failing, so check
+   the `device:` line in `kilosort_wrapper.log` on the first sort — `cpu` means something is wrong.
+3. **Unified memory is the practical limit, not the chip.** The GPU shares system RAM: 8 GB
+   machines struggle or OOM on multi-hour recordings; 16 GB is a workable floor, 32 GB comfortable.
+   Speed scales with GPU core count (base vs Pro/Max/Ultra).
+4. **Replay the environment recipe; nothing transfers by itself.** On a fresh Mac, in order:
+   conda + a `ks4` env with python, torch (MPS build) and the Kilosort4 port; `pip install
+   spikeinterface`; phy as a `uv` tool as above; clone this repo; edit `CONDA_SH` (and the env
+   name, if different) in `setup_mac.command`; double-click it. The gotchas already solved
+   (PyOpenGL patch, plugin shortcuts, scikit-learn in phy's env) are all re-applied by the script.
+
 ## Moving sorted data between computers
 
 New sorts write `dat_path = '../<session>.dat'` (relative) into `params.py`, so a session folder
