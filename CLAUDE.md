@@ -21,8 +21,10 @@ curated units in CellExplorer. It runs on two kinds of machine:
   - Petersen's phy2-plugins go in `~/.phy/plugins/`, with the three fixes listed in README.md
     (duplicate `SplitShortISI` class, `tempdir.py` vs stdlib, matplotlib Qt backend). Legacy
     KlustaKwik `Recluster` is left commented out: that repo ships only the Windows binary.
-  - Sort from an internal SSD. Reading a recording over USB was measured ~25x slower end to end
-    (~1 MB/s), which starves the GPU; `kswrapper --ssd <dir>` stages it automatically.
+  - A recording read at ~1 MB/s over USB once made sorting ~25x slower, but the cause was a bad
+    cable, not the drive: the same drive with a good cable does 601 MB/s read / 284 MB/s write,
+    and sorts fine in place. Measure the source (`dd ... bs=1M count=500`) before concluding the
+    sorter is slow; `kswrapper --ssd <dir>` stages to fast disk when the source really is slow.
 - Curation happens in Phy, analysis in CellExplorer (MATLAB; the pitfalls below are for a 2022
   version).
 
