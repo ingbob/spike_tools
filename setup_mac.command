@@ -46,6 +46,11 @@ uv tool run --from phy python phy_waveform_split/install.py || {
     echo "FAILED installing the plugin."; }
 
 echo
+echo "--- installing the RobustMahalanobisDetection plugin into ~/.phy ---"
+uv tool run --from phy python phy_plugins/install_robust_mahalanobis.py || {
+    echo "FAILED installing the robust Mahalanobis plugin."; }
+
+echo
 echo "--- patching phy for PyOpenGL (blank views) ---"
 # phy 2.1.0 ships PyOpenGL 3.1.10 and phy/plot/gloo still calls .decode() on
 # shader variable names, which 3.1.9+ returns as numpy arrays -> every plot
