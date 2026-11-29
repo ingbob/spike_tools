@@ -1,5 +1,6 @@
 r"""
-install_robust_mahalanobis.py - install the RobustMahalanobisDetection Phy plugin (alt+shift+r).
+install_robust_mahalanobis.py - install the Phy plugins of this folder into ~/.phy:
+  RobustMahalanobisDetection (alt+shift+r)  and  ClusterLabelColumn (sortable label column).
 
   1. copies robust_mahalanobis.py (same folder as this script) to  %USERPROFILE%\.phy\plugins\
   2. adds 'RobustMahalanobisDetection' to c.TemplateGUI.plugins in %USERPROFILE%\.phy\phy_config.py
@@ -16,18 +17,21 @@ import shutil
 import time
 from pathlib import Path
 
-NAME = "RobustMahalanobisDetection"
+PLUGINS = [("robust_mahalanobis.py", "RobustMahalanobisDetection"),
+           ("cluster_label_column.py", "ClusterLabelColumn")]
 
 
 def main():
-    src = Path(__file__).resolve().parent / "robust_mahalanobis.py"
-    if not src.exists():
-        raise SystemExit(f"Not found: {src}")
+    here = Path(__file__).resolve().parent
     phy = Path.home() / ".phy"
     plugins = phy / "plugins"
     plugins.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(src, plugins / src.name)
-    print(f"Copied plugin -> {plugins / src.name}")
+    for fname, _ in PLUGINS:
+        src = here / fname
+        if not src.exists():
+            raise SystemExit(f"Not found: {src}")
+        shutil.copy2(src, plugins / src.name)
+        print(f"Copied plugin -> {plugins / src.name}")
 
     cfg = phy / "phy_config.py"
     if cfg.exists():
@@ -43,16 +47,17 @@ def main():
     if "c.Plugins.dirs" not in text:
         text += "\n# Plugin directories\nc.Plugins.dirs = [r'~/.phy/plugins/']\n"
         changed = True
-    if re.search(r"['\"]" + NAME + r"['\"]", text):
-        print(f"{NAME} is already listed in {cfg.name}")
-    else:
+    for _, name in PLUGINS:
+        if re.search(r"['\"]" + name + r"['\"]", text):
+            print(f"{name} is already listed in {cfg.name}")
+            continue
         m = re.search(r"c\.TemplateGUI\.plugins\s*=\s*\[", text)
         if m:                                             # insert as first entry of the existing list
-            text = text[:m.end()] + f"\n    '{NAME}'," + text[m.end():]
+            text = text[:m.end()] + f"\n    '{name}'," + text[m.end():]
         else:
-            text += f"\n# Configure GUI plugins\nc.TemplateGUI.plugins = [\n    '{NAME}',\n]\n"
+            text += f"\n# Configure GUI plugins\nc.TemplateGUI.plugins = [\n    '{name}',\n]\n"
         changed = True
-        print(f"Added '{NAME}' to c.TemplateGUI.plugins")
+        print(f"Added '{name}' to c.TemplateGUI.plugins")
     if changed:
         cfg.write_text(text, encoding="utf-8")
         print(f"Saved {cfg}")
@@ -63,7 +68,7 @@ def main():
     except ImportError:
         print("scikit-learn is missing in this environment: run  pip install scikit-learn")
 
-    print("\nDone. Restart Phy, select one cluster and press alt+shift+r.")
+    print("\nDone. Restart Phy, select one cluster and press alt+shift+r; click the 'group' column header to sort by label.")
 
 
 if __name__ == "__main__":

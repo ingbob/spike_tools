@@ -8,7 +8,7 @@ Works on Windows and macOS (Apple Silicon or Intel), each tool installed into it
 | `unit_yield_snr.py` | `unitqc` | Kilosort4 | Units per day and spike-band SNR; CSVs + plot |
 | `autocurate_phy.py` | `autocurate` | Phy 2 | Merges Kilosort duplicates, removes outlier spikes, relabels |
 | `phy_waveform_split/` | Phy plugin | Phy 2 | Split clusters by drawing a line / polygon in the waveform view |
-| `phy_plugins/` | Phy plugin | Phy 2 | `RobustMahalanobisDetection` (alt+shift+r): MCD outlier split that artifacts cannot skew |
+| `phy_plugins/` | Phy plugins | Phy 2 | `RobustMahalanobisDetection` (alt+shift+r): MCD outlier split that artifacts cannot skew. `ClusterLabelColumn`: live, sortable good/mua/noise column in the cluster list |
 | `matlab/ce_process_ks.m` | MATLAB function | MATLAB + CellExplorer | Loads a sorted day into CellExplorer correctly |
 | `session_readers.py` | — | — | Readers for SpikeGLX, Open Ephys, Intan, Plexon etc. (used by `kswrapper`); run it directly to inspect a session |
 | `test_session_readers.py` | `python test_session_readers.py` | `ks4` | Self-test: format detection, the SpikeInterface adapter, and the NeuroScope path |
